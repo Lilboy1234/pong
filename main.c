@@ -134,9 +134,15 @@ float syRect = 10;
 float sxCirc = 0;
 float syCirc = 0;
 
+void jump() {
+  if (rect.y >= wH-rect.h) {
+    syRect = -7.0f;
+  }
+}
+
 void update(float dt) {
   float step = dt*60.0f;
-  if (isKeyDown(SDL_SCANCODE_SPACE) && rect.y >= wH-rect.h) { syRect = -7.0f; }
+  //if (isKeyDown(SDL_SCANCODE_SPACE) && rect.y >= wH-rect.h) { syRect = -7.0f; }
   if (isKeyDown(SDL_SCANCODE_S)) { syRect += step; }
   if (isKeyDown(SDL_SCANCODE_A)) { sxRect -= step; }
   if (isKeyDown(SDL_SCANCODE_D)) { sxRect += step; }
@@ -209,6 +215,11 @@ int main(void) {
     while (SDL_PollEvent(&event)) {
       if (event.type == SDL_EVENT_QUIT) {
         running = false;
+      }
+      if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat) {
+        if (event.key.scancode == SDL_SCANCODE_SPACE) {
+            jump();
+        }
       }
     }
     update(dt);
