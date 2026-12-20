@@ -125,18 +125,18 @@ void init() {
   //toggleResizableWindow();
   color bg = (color){5,5,5,255};
   setBackgroundColor(bg);
-  rect = (rectangle){100,100,100,100};
+  rect = (rectangle){100,wH-100,100,100};
   circ = (circle){300,100,50};
 }
 
 float sxRect = 0;
-float syRect = 0;
+float syRect = 10;
 float sxCirc = 0;
 float syCirc = 0;
 
 void update(float dt) {
   float step = dt*60.0f;
-  if (isKeyDown(SDL_SCANCODE_W)) { syRect -= step; }
+  if (isKeyDown(SDL_SCANCODE_SPACE) && rect.y == wH-rect.h) { syRect = -step*200.0f; }
   if (isKeyDown(SDL_SCANCODE_S)) { syRect += step; }
   if (isKeyDown(SDL_SCANCODE_A)) { sxRect -= step; }
   if (isKeyDown(SDL_SCANCODE_D)) { sxRect += step; }
@@ -145,7 +145,9 @@ void update(float dt) {
   if (isKeyDown(SDL_SCANCODE_LEFT)) { sxCirc -= step; }
   if (isKeyDown(SDL_SCANCODE_RIGHT)) { sxCirc += step; }
   float fric = powf(0.85f, step);
-  syRect *= fric;
+  if (rect.y < wH-rect.h) {
+    syRect += step/7.0f;
+  }
   sxRect *= fric;
   syCirc *= fric;
   sxCirc *= fric;
@@ -153,6 +155,26 @@ void update(float dt) {
   rect.y += syRect * step;
   circ.cx += sxCirc * step;
   circ.cy += syCirc * step;
+  if (rect.x < 0) {
+    rect.x = 0;
+  }else if (rect.x+rect.w > wW) {
+    rect.x = wW-rect.w;
+  }
+  if (rect.y < 0) {
+    rect.y = 0;
+  }else if (rect.y+rect.h > wH) {
+    rect.y = wH-rect.h;
+  }
+  if (circ.cx < circ.radius) {
+    circ.cx = circ.radius;
+  }else if (circ.cx+circ.radius > wW) {
+    circ.cx = wW-circ.radius;
+  }
+  if (circ.cy < circ.radius) {
+    circ.cy = circ.radius;
+  }else if (circ.cy+circ.radius > wH) {
+    circ.cy = wH-circ.radius;
+  }
 }
 
 void draw(float dt) {
