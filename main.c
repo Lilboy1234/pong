@@ -20,6 +20,12 @@ typedef struct rectangle{
   float h;
 }rectangle;
 
+typedef struct circle{
+  float cx;
+  float cy;
+  float radius;
+}circle;
+
 SDL_Window *window;
 SDL_Renderer *renderer;
 bool running = false;
@@ -78,19 +84,19 @@ void drawRectangleRec(rectangle rec, color c) {
   SDL_RenderFillRect(renderer, &frec);
 }
 
-void drawCircle(float cx, float cy, float radius, color c) {
+void drawCircle(circle circ, color c) {
     const int segments = 48;
     SDL_Vertex vertices[49];
     int indices[48 * 3];
 
     SDL_FColor fcol = { c.r / 255.0f, c.g / 255.0f, c.b / 255.0f, c.a / 255.0f };
 
-    vertices[0] = (SDL_Vertex){ { cx, cy }, fcol, { 0.0f, 0.0f } };
+    vertices[0] = (SDL_Vertex){ { circ.cx, circ.cy }, fcol, { 0.0f, 0.0f } };
 
     for (int i = 0; i < segments; i++) {
         float angle = (2.0f * (float)M_PI * i) / segments;
         vertices[i + 1] = (SDL_Vertex){
-            { cx + cosf(angle) * radius, cy + sinf(angle) * radius },
+            { circ.cx + cosf(angle) * circ.radius, circ.cy + sinf(angle) * circ.radius },
             fcol,
             { 0.0f, 0.0f }
         };
@@ -107,33 +113,55 @@ bool isKeyDown(SDL_Scancode key) {
     return state[key];
 }
 
-//                  //
-// actual code here //
-//     vvv          //
+/*                  */
+/* actual code here */
+/*     vvv          */
 
 // put global variables here for every function
 rectangle rect;
+circle circ;
 
 void init() {
   //toggleResizableWindow();
   color bg = (color){5,5,5,255};
   setBackgroundColor(bg);
   rect = (rectangle){100,100,100,100};
+  circ = (circle){300,100,50};
 }
 
+float sxRect = 0;
+float syRect = 0;
+float sxCirc = 0;
+float syCirc = 0;
+
 void update(float dt) {
-  if (isKeyDown(SDL_SCANCODE_W)) { rect.y -= 3.0f * (dt*60); }
+  if (isKeyDown(SDL_SCANCODE_W)) { syRect -= 1.0f * (dt*60); }
+  if (isKeyDown(SDL_SCANCODE_S)) { syRect += 1.0f * (dt*60); }
+  if (isKeyDown(SDL_SCANCODE_A)) { sxRect -= 1.0f * (dt*60); }
+  if (isKeyDown(SDL_SCANCODE_D)) { sxRect += 1.0f * (dt*60); }
+  if (isKeyDown(SDL_SCANCODE_UP)) { syCirc -= 1.0f * (dt*60); }
+  if (isKeyDown(SDL_SCANCODE_DOWN)) { syCirc += 1.0f * (dt*60); }
+  if (isKeyDown(SDL_SCANCODE_LEFT)) { sxCirc -= 1.0f * (dt*60); }
+  if (isKeyDown(SDL_SCANCODE_RIGHT)) { sxCirc += 1.0f * (dt*60); }
+  syRect *= 0.85;
+  sxRect *= 0.85;
+  syCirc *= 0.85;
+  sxCirc *= 0.85;
+  rect.x += sxRect;
+  rect.y += syRect;
+  circ.cx += sxCirc;
+  circ.cy += syCirc;
 }
 
 void draw(float dt) {
-  color rectColor = (color){100,100,100,255};
+  color rectColor = (color){255,255,255,255};
   drawRectangleRec(rect, rectColor);
-  drawCircle(300,100,50,rectColor);
+  drawCircle(circ, rectColor);
 }
 
-//        ^^^       //
-// actual code here //
-//                  //
+/*        ^^^       */
+/* actual code here */
+/*                  */
 
 float dt = 0.0f;
 
