@@ -1,1 +1,1 @@
-gcc main.c -o test -lSDL3
+gcc main.c -o test -lSDL3 -lm
