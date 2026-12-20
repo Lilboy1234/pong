@@ -135,22 +135,24 @@ float sxCirc = 0;
 float syCirc = 0;
 
 void update(float dt) {
-  if (isKeyDown(SDL_SCANCODE_W)) { syRect -= 1.0f * (dt*60); }
-  if (isKeyDown(SDL_SCANCODE_S)) { syRect += 1.0f * (dt*60); }
-  if (isKeyDown(SDL_SCANCODE_A)) { sxRect -= 1.0f * (dt*60); }
-  if (isKeyDown(SDL_SCANCODE_D)) { sxRect += 1.0f * (dt*60); }
-  if (isKeyDown(SDL_SCANCODE_UP)) { syCirc -= 1.0f * (dt*60); }
-  if (isKeyDown(SDL_SCANCODE_DOWN)) { syCirc += 1.0f * (dt*60); }
-  if (isKeyDown(SDL_SCANCODE_LEFT)) { sxCirc -= 1.0f * (dt*60); }
-  if (isKeyDown(SDL_SCANCODE_RIGHT)) { sxCirc += 1.0f * (dt*60); }
-  syRect *= 0.85;
-  sxRect *= 0.85;
-  syCirc *= 0.85;
-  sxCirc *= 0.85;
-  rect.x += sxRect;
-  rect.y += syRect;
-  circ.cx += sxCirc;
-  circ.cy += syCirc;
+  float step = dt*60.0f;
+  if (isKeyDown(SDL_SCANCODE_W)) { syRect -= step; }
+  if (isKeyDown(SDL_SCANCODE_S)) { syRect += step; }
+  if (isKeyDown(SDL_SCANCODE_A)) { sxRect -= step; }
+  if (isKeyDown(SDL_SCANCODE_D)) { sxRect += step; }
+  if (isKeyDown(SDL_SCANCODE_UP)) { syCirc -= step; }
+  if (isKeyDown(SDL_SCANCODE_DOWN)) { syCirc += step; }
+  if (isKeyDown(SDL_SCANCODE_LEFT)) { sxCirc -= step; }
+  if (isKeyDown(SDL_SCANCODE_RIGHT)) { sxCirc += step; }
+  float fric = powf(0.85f, step);
+  syRect *= fric;
+  sxRect *= fric;
+  syCirc *= fric;
+  sxCirc *= fric;
+  rect.x += sxRect * step;
+  rect.y += syRect * step;
+  circ.cx += sxCirc * step;
+  circ.cy += syCirc * step;
 }
 
 void draw(float dt) {
