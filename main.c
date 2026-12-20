@@ -4,6 +4,8 @@
 #include <stdint.h>
 #include <math.h>
 
+// hiiiiiiii
+
 typedef struct color{
   uint8_t r;
   uint8_t g;
