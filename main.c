@@ -1,0 +1,167 @@
+#include <SDL3/SDL.h>
+#include "defines.h"
+#include <stdio.h>
+#include <stdint.h>
+#include <math.h>
+
+typedef struct color{
+  uint8_t r;
+  uint8_t g;
+  uint8_t b;
+  uint8_t a;
+}color;
+
+typedef struct rectangle{
+  float x;
+  float y;
+  float w;
+  float h;
+}rectangle;
+
+SDL_Window *window;
+SDL_Renderer *renderer;
+bool running = false;
+
+color bgColor = (color){0,0,0,255};
+
+bool sdl_init(const char *name, int w, int h) {
+  if (!SDL_Init(SDL_INIT_VIDEO)) {
+    SDL_LogError(SDL_LOG_CATEGORY_ERROR, "SDL_Init(SDL_INIT_VIDEO) has returned false | error from SDL : %s", SDL_GetError());
+    return false;
+  }
+  window = SDL_CreateWindow(name,w,h,0);
+  if (!window || window == NULL) {
+    SDL_LogError(SDL_LOG_CATEGORY_ERROR, "SDL_CreateWindow has returned false or NULL | error from SDL : %s", SDL_GetError());
+    SDL_Quit();
+    return false;
+  }
+  renderer = SDL_CreateRenderer(window, NULL);
+  if (!renderer || renderer == NULL) {
+    SDL_LogError(SDL_LOG_CATEGORY_ERROR, "SDL_CreateRenderer has returned false or NULL | error from SDL : %s", SDL_GetError());
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+    return false;
+  }
+  running = true;
+  return true;
+}
+
+void toggleResizableWindow(void) {
+  bool isResizable = (SDL_GetWindowFlags(window) & SDL_WINDOW_RESIZABLE) != 0;
+  SDL_SetWindowResizable(window, !isResizable);
+  if (isResizable) {
+    SDL_SetWindowSize(window, wW, wH);
+  }
+}
+
+void sdl_exit() {
+  SDL_DestroyRenderer(renderer);
+  SDL_DestroyWindow(window);
+  SDL_Quit();
+}
+
+void setBackgroundColor(color c) {
+  bgColor = c;
+}
+
+void drawRectangle(int x, int y, int w, int h, color c) {
+  SDL_FRect rec = {(float)x,(float)y,(float)w,(float)h};
+  SDL_SetRenderDrawColor(renderer, c.r, c.g, c.b, c.a);
+  SDL_RenderFillRect(renderer, &rec);
+}
+
+void drawRectangleRec(rectangle rec, color c) {
+  SDL_FRect frec = {rec.x, rec.y, rec.w, rec.h};
+  SDL_SetRenderDrawColor(renderer, c.r, c.g, c.b, c.a);
+  SDL_RenderFillRect(renderer, &frec);
+}
+
+void drawCircle(float cx, float cy, float radius, color c) {
+    const int segments = 48;
+    SDL_Vertex vertices[49];
+    int indices[48 * 3];
+
+    SDL_FColor fcol = { c.r / 255.0f, c.g / 255.0f, c.b / 255.0f, c.a / 255.0f };
+
+    vertices[0] = (SDL_Vertex){ { cx, cy }, fcol, { 0.0f, 0.0f } };
+
+    for (int i = 0; i < segments; i++) {
+        float angle = (2.0f * (float)M_PI * i) / segments;
+        vertices[i + 1] = (SDL_Vertex){
+            { cx + cosf(angle) * radius, cy + sinf(angle) * radius },
+            fcol,
+            { 0.0f, 0.0f }
+        };
+
+        indices[i * 3 + 0] = 0;
+        indices[i * 3 + 1] = i + 1;
+        indices[i * 3 + 2] = (i + 1 == segments) ? 1 : (i + 2);
+    }
+    SDL_RenderGeometry(renderer, NULL, vertices, segments + 1, indices, segments * 3);
+}
+
+bool isKeyDown(SDL_Scancode key) {
+    const bool *state = SDL_GetKeyboardState(NULL);
+    return state[key];
+}
+
+//                  //
+// actual code here //
+//     vvv          //
+
+// put global variables here for every function
+rectangle rect;
+
+void init() {
+  //toggleResizableWindow();
+  color bg = (color){5,5,5,255};
+  setBackgroundColor(bg);
+  rect = (rectangle){100,100,100,100};
+}
+
+void update(float dt) {
+  if (isKeyDown(SDL_SCANCODE_W)) { rect.y -= 3.0f * (dt*60); }
+}
+
+void draw(float dt) {
+  color rectColor = (color){100,100,100,255};
+  drawRectangleRec(rect, rectColor);
+  drawCircle(300,100,50,rectColor);
+}
+
+//        ^^^       //
+// actual code here //
+//                  //
+
+float dt = 0.0f;
+
+int main(void) {
+  bool success = sdl_init(wT, wW, wH);
+  if (!success) { printf("error when initializing\n"); return 1; }
+  init();
+
+  Uint64 lastTime = SDL_GetTicksNS();
+
+  while (running) {
+    Uint64 now = SDL_GetTicksNS();
+    dt = (float)(now - lastTime) / 1000000000.0f;
+    lastTime = now;
+
+    if (dt > 0.05f) dt = 0.05f;
+
+    SDL_Event event;
+    while (SDL_PollEvent(&event)) {
+      if (event.type == SDL_EVENT_QUIT) {
+        running = false;
+      }
+    }
+    update(dt);
+    SDL_SetRenderDrawColor(renderer, bgColor.r, bgColor.g, bgColor.b, bgColor.a);
+    SDL_RenderClear(renderer);
+    draw(dt);
+    SDL_RenderPresent(renderer);
+  }
+  sdl_exit();
+  return 0;
+}
+
