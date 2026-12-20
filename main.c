@@ -136,7 +136,7 @@ float syCirc = 0;
 
 void update(float dt) {
   float step = dt*60.0f;
-  if (isKeyDown(SDL_SCANCODE_SPACE) && rect.y == wH-rect.h) { syRect = -step*200.0f; }
+  if (isKeyDown(SDL_SCANCODE_SPACE) && rect.y >= wH-rect.h) { syRect = -7.0f; }
   if (isKeyDown(SDL_SCANCODE_S)) { syRect += step; }
   if (isKeyDown(SDL_SCANCODE_A)) { sxRect -= step; }
   if (isKeyDown(SDL_SCANCODE_D)) { sxRect += step; }
@@ -162,8 +162,10 @@ void update(float dt) {
   }
   if (rect.y < 0) {
     rect.y = 0;
+    if (syRect < 0) { syRect = 0; }
   }else if (rect.y+rect.h > wH) {
     rect.y = wH-rect.h;
+    syRect = 0;
   }
   if (circ.cx < circ.radius) {
     circ.cx = circ.radius;
