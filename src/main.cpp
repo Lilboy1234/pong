@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <math.h>
 #include <string>
+#include <iostream>
 
 typedef struct color{
   uint8_t r;
@@ -140,7 +141,20 @@ TTF_Font* openFont(const std::string& path, float size) {
 /* actual code here */
 /*     vvv          */
 
+class butnojake{
+private:
+  bool butnojakevalue = true;
+  std::string string = "but noooo jake";
+public:
+  bool flip() { butnojakevalue = !butnojakevalue; return butnojakevalue; }
+  bool getValue() { return butnojakevalue; }
+  bool conor() { butnojakevalue = true; return butnojakevalue; }
+  std::string getString() { return string; }
+  void printString() { std::cout << string << "\n"; }
+};
+
 // put global variables here for every function
+butnojake butno;
 rectangle rect;
 circle circ;
 TTF_Font* roboto = NULL;
@@ -151,7 +165,7 @@ void init() {
   setBackgroundColor(bg);
   rect = (rectangle){100,wH-100,100,100};
   circ = (circle){300,100,50};
-  roboto = openFont("/home/jc/code/sdl3testing/sdl3/src/fonts/font.ttf", 20.0f);
+  roboto = openFont("src/fonts/font.ttf", 20.0f);
   if (roboto == NULL) {
     SDL_LogError(SDL_LOG_CATEGORY_ERROR, "openFont has returned NULL | error from SDL : %s", SDL_GetError());
   }
@@ -220,7 +234,11 @@ void draw(float dt) {
   color rectColor = (color){255,255,255,255};
   drawRectangleRec(rect, rectColor);
   drawCircle(circ, rectColor);
-  drawText(roboto,std::to_string(jumpcount),100,10,rectColor);
+  drawText(roboto,std::to_string(jumpcount),wW-100,10,rectColor);
+  butno.flip();
+  drawText(roboto,std::to_string(butno.getValue()),200,100,rectColor);
+  float fps = 1.0f/dt;
+  drawText(roboto,"fps : " + std::to_string(fps),0,0,rectColor);
 }
 
 /*        ^^^       */
