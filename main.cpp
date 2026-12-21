@@ -1,12 +1,9 @@
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
 #include "defines.h"
-#include <stdio.h>
 #include <stdint.h>
 #include <math.h>
 #include <string>
-
-// hiiiiiiii
 
 typedef struct color{
   uint8_t r;
@@ -122,7 +119,7 @@ void drawText(TTF_Font* font, const std::string& str, float x, float y, color c)
   if (!textObj) return;
   TTF_SetTextColor(textObj, c.r, c.g, c.b, c.a);
   TTF_DrawRendererText(textObj, x, y);
-  TTF_DestroyText(textObj); // Free immediately to prevent memory leak
+  TTF_DestroyText(textObj); 
 }
 
 bool isKeyDown(SDL_Scancode key) {
@@ -155,6 +152,9 @@ void init() {
   rect = (rectangle){100,wH-100,100,100};
   circ = (circle){300,100,50};
   roboto = openFont("font.ttf", 20.0f);
+  if (roboto == NULL) {
+    SDL_LogError(SDL_LOG_CATEGORY_ERROR, "openFont has returned NULL | error from SDL : %s", SDL_GetError());
+  }
 }
 
 float sxRect = 0;
@@ -228,7 +228,7 @@ float dt = 0.0f;
 
 int main(void) {
   bool success = sdl_init(wT, wW, wH);
-  if (!success) { printf("error when initializing\n"); return 1; }
+  if (!success) { return 1; }
   init();
 
   Uint64 lastTime = SDL_GetTicksNS();

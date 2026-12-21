@@ -1,3 +1,3 @@
-#define wT "test"
-#define wW 800
-#define wH 450
+#define wT "sdl3"
+#define wW 1200
+#define wH 675
