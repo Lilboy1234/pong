@@ -1,8 +1,10 @@
 #include <SDL3/SDL.h>
+#include <SDL3_ttf/SDL_ttf.h>
 #include "defines.h"
 #include <stdio.h>
 #include <stdint.h>
 #include <math.h>
+#include <string>
 
 // hiiiiiiii
 
@@ -28,6 +30,7 @@ typedef struct circle{
 
 SDL_Window *window;
 SDL_Renderer *renderer;
+TTF_TextEngine* textEngine;
 bool running = false;
 
 color bgColor = (color){0,0,0,255};
@@ -50,6 +53,9 @@ bool sdl_init(const char *name, int w, int h) {
     SDL_Quit();
     return false;
   }
+  TTF_Init();
+  textEngine = TTF_CreateRendererTextEngine(renderer);
+  //TTF_Font* font = TTF_OpenFont("assets/font.ttf", 32.0f);
   running = true;
   return true;
 }
@@ -63,6 +69,8 @@ void toggleResizableWindow(void) {
 }
 
 void sdl_exit() {
+  TTF_DestroyRendererTextEngine(textEngine);
+  TTF_Quit();
   SDL_DestroyRenderer(renderer);
   SDL_DestroyWindow(window);
   SDL_Quit();
@@ -108,9 +116,27 @@ void drawCircle(circle circ, color c) {
     SDL_RenderGeometry(renderer, NULL, vertices, segments + 1, indices, segments * 3);
 }
 
+void drawText(TTF_Font* font, const std::string& str, float x, float y, color c) {
+  if (!font) return;
+  TTF_Text* textObj = TTF_CreateText(textEngine, font, str.c_str(), 0);
+  if (!textObj) return;
+  TTF_SetTextColor(textObj, c.r, c.g, c.b, c.a);
+  TTF_DrawRendererText(textObj, x, y);
+  TTF_DestroyText(textObj); // Free immediately to prevent memory leak
+}
+
 bool isKeyDown(SDL_Scancode key) {
     const bool *state = SDL_GetKeyboardState(NULL);
     return state[key];
+}
+
+TTF_Font* openFont(const std::string& path, float size) {
+  TTF_Font* font = TTF_OpenFont(path.c_str(),size);
+  if (!font) {
+    SDL_LogError(SDL_LOG_CATEGORY_ERROR, "TTF_OpenFont has returned false | error from SDL : %s", SDL_GetError());
+    return NULL;
+  }
+  return font;
 }
 
 /*                  */
@@ -120,6 +146,7 @@ bool isKeyDown(SDL_Scancode key) {
 // put global variables here for every function
 rectangle rect;
 circle circ;
+TTF_Font* roboto = NULL;
 
 void init() {
   //toggleResizableWindow();
@@ -127,6 +154,7 @@ void init() {
   setBackgroundColor(bg);
   rect = (rectangle){100,wH-100,100,100};
   circ = (circle){300,100,50};
+  roboto = openFont("font.ttf", 20.0f);
 }
 
 float sxRect = 0;
@@ -189,6 +217,7 @@ void draw(float dt) {
   color rectColor = (color){255,255,255,255};
   drawRectangleRec(rect, rectColor);
   drawCircle(circ, rectColor);
+  drawText(roboto,"hi",100,10,rectColor);
 }
 
 /*        ^^^       */
