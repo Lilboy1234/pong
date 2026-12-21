@@ -51,6 +51,13 @@ bool sdl_init(const char *name, int w, int h) {
     SDL_Quit();
     return false;
   }
+  if (!SDL_SetRenderVSync(renderer, 1)) {
+    SDL_LogError(SDL_LOG_CATEGORY_ERROR,"SDL_SetRenderVSync(renderer, 1) has returned false | error from SDL : %s", SDL_GetError());
+    SDL_DestroyWindow(window);
+    SDL_DestroyRenderer(renderer);
+    SDL_Quit();
+    return false;
+  } 
   TTF_Init();
   textEngine = TTF_CreateRendererTextEngine(renderer);
   //TTF_Font* font = TTF_OpenFont("assets/font.ttf", 32.0f);
@@ -92,8 +99,8 @@ void drawRectangleRec(rectangle rec, color c) {
 
 void drawCircle(circle circ, color c) {
     const int segments = 48;
-    SDL_Vertex vertices[49];
-    int indices[48 * 3];
+    SDL_Vertex vertices[segments+1];
+    int indices[segments * 3];
 
     SDL_FColor fcol = { c.r / 255.0f, c.g / 255.0f, c.b / 255.0f, c.a / 255.0f };
 
@@ -141,7 +148,7 @@ TTF_Font* openFont(const std::string& path, float size) {
 /* actual code here */
 /*     vvv          */
 
-class butnojake{
+/*class butnojake{
 private:
   bool butnojakevalue = true;
   std::string string = "but noooo jake";
@@ -151,10 +158,10 @@ public:
   bool conor() { butnojakevalue = true; return butnojakevalue; }
   std::string getString() { return string; }
   void printString() { std::cout << string << "\n"; }
-};
+};*/
 
 // put global variables here for every function
-butnojake butno;
+//butnojake butno;
 rectangle rect;
 circle circ;
 TTF_Font* roboto = NULL;
@@ -169,6 +176,7 @@ void init() {
   if (roboto == NULL) {
     SDL_LogError(SDL_LOG_CATEGORY_ERROR, "openFont has returned NULL | error from SDL : %s", SDL_GetError());
   }
+  //butno.printString();
 }
 
 int jumpcount = 0;
@@ -187,7 +195,6 @@ void jump() {
 
 void update(float dt) {
   float step = dt*60.0f;
-  //if (isKeyDown(SDL_SCANCODE_SPACE) && rect.y >= wH-rect.h) { syRect = -7.0f; }
   if (isKeyDown(SDL_SCANCODE_S)) { syRect += step; }
   if (isKeyDown(SDL_SCANCODE_A)) { sxRect -= 2.0f*step; }
   if (isKeyDown(SDL_SCANCODE_D)) { sxRect += 2.0f*step; }
@@ -235,8 +242,8 @@ void draw(float dt) {
   drawRectangleRec(rect, rectColor);
   drawCircle(circ, rectColor);
   drawText(roboto,std::to_string(jumpcount),wW-100,10,rectColor);
-  butno.flip();
-  drawText(roboto,std::to_string(butno.getValue()),200,100,rectColor);
+  //butno.flip();
+  //drawText(roboto,std::to_string(butno.getValue()),200,100,rectColor);
   float fps = 1.0f/dt;
   drawText(roboto,"fps : " + std::to_string(fps),0,0,rectColor);
 }
