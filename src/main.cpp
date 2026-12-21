@@ -151,11 +151,13 @@ void init() {
   setBackgroundColor(bg);
   rect = (rectangle){100,wH-100,100,100};
   circ = (circle){300,100,50};
-  roboto = openFont("fonts/font.ttf", 20.0f);
+  roboto = openFont("/home/jc/code/sdl3testing/sdl3/src/fonts/font.ttf", 20.0f);
   if (roboto == NULL) {
     SDL_LogError(SDL_LOG_CATEGORY_ERROR, "openFont has returned NULL | error from SDL : %s", SDL_GetError());
   }
 }
+
+int jumpcount = 0;
 
 float sxRect = 0;
 float syRect = 10;
@@ -164,7 +166,8 @@ float syCirc = 0;
 
 void jump() {
   if (rect.y >= wH-rect.h) {
-    syRect = -7.0f;
+    syRect = -15.0f;
+    jumpcount++;
   }
 }
 
@@ -172,15 +175,15 @@ void update(float dt) {
   float step = dt*60.0f;
   //if (isKeyDown(SDL_SCANCODE_SPACE) && rect.y >= wH-rect.h) { syRect = -7.0f; }
   if (isKeyDown(SDL_SCANCODE_S)) { syRect += step; }
-  if (isKeyDown(SDL_SCANCODE_A)) { sxRect -= step; }
-  if (isKeyDown(SDL_SCANCODE_D)) { sxRect += step; }
+  if (isKeyDown(SDL_SCANCODE_A)) { sxRect -= 2.0f*step; }
+  if (isKeyDown(SDL_SCANCODE_D)) { sxRect += 2.0f*step; }
   if (isKeyDown(SDL_SCANCODE_UP)) { syCirc -= step; }
   if (isKeyDown(SDL_SCANCODE_DOWN)) { syCirc += step; }
   if (isKeyDown(SDL_SCANCODE_LEFT)) { sxCirc -= step; }
   if (isKeyDown(SDL_SCANCODE_RIGHT)) { sxCirc += step; }
-  float fric = powf(0.85f, step);
+  float fric = powf(0.9f, step);
   if (rect.y < wH-rect.h) {
-    syRect += step/7.0f;
+    syRect += step/4.0f;
   }
   sxRect *= fric;
   syCirc *= fric;
@@ -217,7 +220,7 @@ void draw(float dt) {
   color rectColor = (color){255,255,255,255};
   drawRectangleRec(rect, rectColor);
   drawCircle(circ, rectColor);
-  drawText(roboto,"hi",100,10,rectColor);
+  drawText(roboto,std::to_string(jumpcount),100,10,rectColor);
 }
 
 /*        ^^^       */
