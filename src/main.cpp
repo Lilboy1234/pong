@@ -151,7 +151,7 @@ void init() {
   setBackgroundColor(bg);
   rect = (rectangle){100,wH-100,100,100};
   circ = (circle){300,100,50};
-  roboto = openFont("font.ttf", 20.0f);
+  roboto = openFont("fonts/font.ttf", 20.0f);
   if (roboto == NULL) {
     SDL_LogError(SDL_LOG_CATEGORY_ERROR, "openFont has returned NULL | error from SDL : %s", SDL_GetError());
   }
