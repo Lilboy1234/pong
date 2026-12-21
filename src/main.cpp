@@ -130,6 +130,20 @@ void drawText(TTF_Font* font, const std::string& str, float x, float y, color c)
   TTF_DestroyText(textObj); 
 }
 
+void drawTextCentered(TTF_Font* font, const std::string& str, float centerX, float y, color c) {
+  if (!font) return;
+  TTF_Text* textObj = TTF_CreateText(textEngine, font, str.c_str(), 0);
+  if (!textObj) return;
+
+  int textW = 0, textH = 0;
+  TTF_GetTextSize(textObj, &textW, &textH);
+
+  TTF_SetTextColor(textObj, c.r, c.g, c.b, c.a);
+  TTF_DrawRendererText(textObj, floorf(centerX - textW / 2.0f), floorf(y));
+  TTF_DestroyText(textObj);
+}
+
+
 bool isKeyDown(SDL_Scancode key) {
     const bool *state = SDL_GetKeyboardState(NULL);
     return state[key];
@@ -162,16 +176,21 @@ public:
 
 // put global variables here for every function
 //butnojake butno;
-rectangle rect;
-circle circ;
+rectangle player1;
+rectangle player2;
+circle pong;
+uint8_t state = 1; // 1 : ^> 2: V> 3: <V 4: <^
 TTF_Font* roboto = NULL;
+unsigned int player1score = 0;
+unsigned int player2score = 0;
 
 void init() {
   //toggleResizableWindow();
   color bg = (color){5,5,5,255};
   setBackgroundColor(bg);
-  rect = (rectangle){100,wH-100,100,100};
-  circ = (circle){300,100,50};
+  player1 = (rectangle){20,wH/2-50,20,100};
+  player2 = (rectangle){wW-40,wH/2-50,20,100};
+  pong = (circle){wW/2,wH/2,25};
   roboto = openFont("src/fonts/font.ttf", 20.0f);
   if (roboto == NULL) {
     SDL_LogError(SDL_LOG_CATEGORY_ERROR, "openFont has returned NULL | error from SDL : %s", SDL_GetError());
@@ -179,73 +198,82 @@ void init() {
   //butno.printString();
 }
 
-int jumpcount = 0;
-
-float sxRect = 0;
-float syRect = 10;
-float sxCirc = 0;
-float syCirc = 0;
-
-void jump() {
-  if (rect.y >= wH-rect.h) {
-    syRect = -15.0f;
-    jumpcount++;
-  }
-}
-
 void update(float dt) {
   float step = dt*60.0f;
-  if (isKeyDown(SDL_SCANCODE_S)) { syRect += step; }
-  if (isKeyDown(SDL_SCANCODE_A)) { sxRect -= 2.0f*step; }
-  if (isKeyDown(SDL_SCANCODE_D)) { sxRect += 2.0f*step; }
-  if (isKeyDown(SDL_SCANCODE_UP)) { syCirc -= step; }
-  if (isKeyDown(SDL_SCANCODE_DOWN)) { syCirc += step; }
-  if (isKeyDown(SDL_SCANCODE_LEFT)) { sxCirc -= step; }
-  if (isKeyDown(SDL_SCANCODE_RIGHT)) { sxCirc += step; }
-  float fric = powf(0.9f, step);
-  if (rect.y < wH-rect.h) {
-    syRect += step/4.0f;
+  float speed = 7.0f;
+  if (isKeyDown(SDL_SCANCODE_W)) { player1.y -= speed * step; }
+  if (isKeyDown(SDL_SCANCODE_S)) { player1.y += speed * step; }
+  if (isKeyDown(SDL_SCANCODE_UP)) { player2.y -= speed * step; }
+  if (isKeyDown(SDL_SCANCODE_DOWN)) { player2.y += speed * step; }
+  if (player1.y < 0) {
+    player1.y = 0;
+  }else if (player1.y > wH-player2.h) {
+    player1.y = wH-player2.h;
   }
-  sxRect *= fric;
-  syCirc *= fric;
-  sxCirc *= fric;
-  rect.x += sxRect * step;
-  rect.y += syRect * step;
-  circ.cx += sxCirc * step;
-  circ.cy += syCirc * step;
-  if (rect.x < 0) {
-    rect.x = 0;
-  }else if (rect.x+rect.w > wW) {
-    rect.x = wW-rect.w;
+  if (player2.y < 0) {
+    player2.y = 0;
+  }else if (player2.y > wH-player2.h) {
+    player2.y = wH-player2.h;
   }
-  if (rect.y < 0) {
-    rect.y = 0;
-    if (syRect < 0) { syRect = 0; }
-  }else if (rect.y+rect.h > wH) {
-    rect.y = wH-rect.h;
-    syRect = 0;
+  if (pong.cx < 0) {
+    pong = (circle){wW/2,wH/2,25};
+    state = 2;
+    player2score++;
   }
-  if (circ.cx < circ.radius) {
-    circ.cx = circ.radius;
-  }else if (circ.cx+circ.radius > wW) {
-    circ.cx = wW-circ.radius;
+  if (pong.cx > wW) {
+    pong = (circle){wW/2,wH/2,25};
+    state = 3;
+    player1score++;
   }
-  if (circ.cy < circ.radius) {
-    circ.cy = circ.radius;
-  }else if (circ.cy+circ.radius > wH) {
-    circ.cy = wH-circ.radius;
+  if (pong.cy < pong.radius) {
+    switch (state) {
+      case 1: state = 2; break;
+      case 4: state = 3; break;
+      default: state = 2; break; 
+    }
   }
+  if (pong.cy > wH-pong.radius) {
+    switch (state) {
+      case 2: state = 1; break;
+      case 3: state = 4; break;
+      default: state = 1; break;
+    }
+  }
+  if (pong.cx-pong.radius < player1.x+player1.w && pong.cy+pong.radius >= player1.y && pong.cy-pong.radius <= player1.y+player1.h) {
+    switch(state) {
+      case 3: state = 2; break;
+      case 4: state = 1; break;
+      default: state = 2; break;
+    }
+  }
+  if (pong.cx+pong.radius > player2.x && pong.cy+pong.radius >= player2.y && pong.cy-pong.radius <= player2.y+player2.h) {
+    switch(state) {
+      case 1: state = 4; break;
+      case 2: state = 3; break;
+      default: state = 4; break;
+    }
+  }
+  // 1 : ^> 2: V> 3: <V 4: <^
+  switch (state) {
+    case 1: pong.cx += speed*step; pong.cy -= speed*step; break;
+    case 2: pong.cx += speed*step; pong.cy += speed*step; break;
+    case 3: pong.cx -= speed*step; pong.cy += speed*step; break;
+    case 4: pong.cx -= speed*step; pong.cy -= speed*step; break;
+    default: pong.cx += speed*step; pong.cy -= speed*step; break;
+  } 
 }
 
 void draw(float dt) {
   color rectColor = (color){255,255,255,255};
-  drawRectangleRec(rect, rectColor);
-  drawCircle(circ, rectColor);
-  drawText(roboto,std::to_string(jumpcount),wW-100,10,rectColor);
+  drawRectangleRec(player1, rectColor);
+  drawRectangleRec(player2, rectColor);
+  drawCircle(pong, rectColor);
   //butno.flip();
   //drawText(roboto,std::to_string(butno.getValue()),200,100,rectColor);
   float fps = 1.0f/dt;
-  drawText(roboto,"fps : " + std::to_string(fps),0,0,rectColor);
+  drawText(roboto,"fps : " + std::to_string((int)fps),10,10,rectColor);
+  std::string str = std::to_string(player1score)+":"+std::to_string(player2score);
+  drawText(roboto,str,wW/2-(int)(strlen(str.c_str())*7.5),10,rectColor);
 }
 
 /*        ^^^       */
@@ -273,11 +301,11 @@ int main(void) {
       if (event.type == SDL_EVENT_QUIT) {
         running = false;
       }
-      if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat) {
+      /*if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat) {
         if (event.key.scancode == SDL_SCANCODE_SPACE) {
             jump();
         }
-      }
+      }*/
     }
     update(dt);
     SDL_SetRenderDrawColor(renderer, bgColor.r, bgColor.g, bgColor.b, bgColor.a);
